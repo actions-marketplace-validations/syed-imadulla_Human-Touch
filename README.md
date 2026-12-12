@@ -38,6 +38,7 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 | ✅ A **scan** before and after, plus writing characteristics (rhythm, repetition, readability) | Guessing whether you caught everything |
 | ✅ **Citation checks**: missing references, uncited entries, malformed DOIs | Finding the gaps after a reviewer does |
 | ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
+| ✅ **Craft questions for your own stories** (`--genre fiction`): a spelled-out moral, emotion shown only through the body, based on the [StoryScope](https://arxiv.org/abs/2604.03136) study | A tool that rewrites your plot or fakes a "human" structure |
 
 > 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as questions for you, never as guesses inside your text.
 

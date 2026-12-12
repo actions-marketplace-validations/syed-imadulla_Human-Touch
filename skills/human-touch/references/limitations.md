@@ -9,6 +9,9 @@
 ## Stylistic cues aren't proof
 There is no single reliable marker of AI text. Cues depend on context, and revision changes them (Georgiou, 2026). Editing for quality changes surface features as a side effect, but that is not the goal, and it should never be marketed as one.
 
+## Editing doesn't change how a piece is built
+A study of about 10,000 short stories found that AI stories differ from human ones in structure (stated morals, one tidy plot line, fewer time jumps), not only in wording, and that editing out surface "AI style" left those differences almost untouched: edited AI stories were still identified at about 94% macro-F1 (Russell et al., 2026). Changing structure means writing new content, which is the author's job. Human Touch edits wording and asks questions; it never restructures a story or argument to make it "read human".
+
 ## It won't help disguise authorship
 No deliberate errors, fake anecdotes, invented citations or data, and no rewriting AI-generated work so it can be submitted as unassisted where that's prohibited.
 

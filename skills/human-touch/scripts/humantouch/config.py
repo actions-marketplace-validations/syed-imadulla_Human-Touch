@@ -4,7 +4,7 @@ Looked up in the document's folder and its parents, then the current folder. Exa
 
     {
       "field": "medicine",            // general | academic | medicine | science | engineering | cs | social | humanities
-      "genre": "academic",            // academic | general
+      "genre": "academic",            // academic | general | fiction
       "citation_style": "apa",        // apa | ieee | vancouver | harvard | chicago (informational)
       "allow": ["landscape", "furthermore"],   // words never reported
       "disable": ["em-dash"]          // pattern categories never reported

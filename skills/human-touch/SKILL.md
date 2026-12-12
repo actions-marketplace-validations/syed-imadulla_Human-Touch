@@ -1,6 +1,6 @@
 ---
 name: human-touch
-description: Refines research papers, theses, abstracts, emails and posts for clarity and flow in the author's own voice, keeping every claim, hedge, number, citation, equation and technical term intact and explaining each change. Use when the user asks to polish, proofread, tighten, copy-edit, improve readability or make their own writing sound natural, to match their writing style, to check citations against the reference list, or to prepare an AI-use disclosure. Runs automated meaning, citation and consistency checks and can return Word tracked changes. Not for writing new content from scratch, summarising, translating, generating references, or evading AI detectors.
+description: Refines research papers, theses, abstracts, emails, posts and stories for clarity and flow in the author's own voice, keeping every claim, hedge, number, citation, equation and technical term intact and explaining each change. Use when the user asks to polish, proofread, tighten, copy-edit, improve readability or make their own writing sound natural, to match their writing style, to check citations against the reference list, to prepare an AI-use disclosure, or to get craft feedback on their own fiction. Runs automated meaning, citation and consistency checks and can return Word tracked changes. Not for writing new content from scratch, summarising, translating, generating references, or evading AI detectors.
 license: MIT
 ---
 
@@ -23,6 +23,7 @@ Human Touch refines writing so it is clear, specific and recognisably the author
 | "check my references", "APA / IEEE / Vancouver" | **Citation check**: `scripts/cite.py` + `references/citations.md`; flags only |
 | "translated", "from Hindi / Urdu / …", "non-native" | **Full edit** + `references/translated-drafts.md` |
 | "disclosure", "AI statement" | **Disclosure only** (`references/disclosure.md`) |
+| A story, chapter or other fiction of their own | **Story mode**: light line edit if asked, plus craft questions; never add plot (`references/genres.md`, *Fiction*) |
 
 If unclear, do a full edit and say which mode you used in one line.
 
@@ -54,7 +55,7 @@ The scripts are in this skill's `scripts/` folder. Standard library only, Python
 
 | Tool | Use | What it reports |
 |---|---|---|
-| `scan.py FILE [--field F]` | before and after editing | Cross-section consistency (values, counts, abbreviations, spelling), writing patterns with line numbers and section (tiered), plus characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention vs the field's typical range), passive voice, nominalisations, vocabulary variety (MTLD), acronyms not defined, per-section tense, hardest sentences |
+| `scan.py FILE [--field F] [--genre fiction]` | before and after editing | Cross-section consistency (values, counts, abbreviations, spelling), writing patterns with line numbers and section (tiered), plus characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention vs the field's typical range), passive voice, nominalisations, vocabulary variety (MTLD), acronyms not defined, per-section tense, hardest sentences |
 | `compare.py ORIGINAL REVISED` | after every edit | Change table (original → revised) with meaning checks: numbers, citations, hedges, boosters, negations, modals, causation, equations/code/links, terms, reference list; new cross-section inconsistencies; edit ratio |
 | `evaluate.py ORIGINAL REVISED` | before handing back | PASS/FAIL scorecard: meaning flags, references unchanged, citations unchanged, patterns not increased, readability, hedging |
 | `cite.py FILE [--bib refs.bib]` | academic work | Citations with no entry (with "did you mean" hints), uncited entries, numbering order and gaps, duplicates, malformed DOIs, missing BibTeX fields, style issues, Zotero/Mendeley/EndNote fields, claims with no citation |
@@ -126,6 +127,7 @@ Failure modes seen in practice; check for each before handing back:
 - Trading one tic for another: removing "moreover" everywhere but making every sentence the same length.
 - Rewriting a clear sentence just to show effort. Say "no change needed" instead.
 - Putting requests for specifics inside the text ("by [X] over [baseline]", "[N benchmarks]") or adding a detail with "[confirm]". The text stays the author's; questions go in the flags.
+- In fiction, "improving" the story: adding a flashback, subplot, named reference or ambiguous ending, or cutting a stated moral. Structure is the author's; ask in the flags instead.
 - Returning LaTeX formatted for the chat window: `\_`, `\~`, `\{` escapes, or `$...$` turned into `\(...\)` / `\[...\]`. Use a code block and the author's delimiters.
 
 ## Files and long papers
@@ -167,7 +169,7 @@ Failure modes seen in practice; check for each before handing back:
 - `references/translated-drafts.md`: translated drafts, multilingual and Indian-English writers
 - `references/disclosure.md`: disclosure steps, templates, Indian universities
 - `references/publisher-policies.md`: where each publisher wants the disclosure (dated; check it's recent)
-- `references/genres.md`: emails, posts, technical docs, scripts
+- `references/genres.md`: emails, posts, technical docs, scripts, fiction (craft questions)
 - `references/limitations.md`: what detectors can and can't show; if wrongly accused
 - `references/sources.md`: research bibliography
 

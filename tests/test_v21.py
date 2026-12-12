@@ -569,6 +569,58 @@ class TestCodexMarketplace(unittest.TestCase):
         self.assertTrue((plugin_root / "skills" / "human-touch" / "SKILL.md").exists())
 
 
+class TestStoryChecks(unittest.TestCase):
+    """Fiction craft questions (StoryScope, Russell et al. 2026): questions only, never rules or AI signals."""
+    AI_LIKE = ("The letter came on a Thursday. Mara read it twice, her throat tightened, and she put it down.\n\n"
+               "Her heart pounded as she drove. Her hands trembled on the wheel. Her breath caught at the desk. "
+               "A lump in her throat made it hard to answer. Her stomach dropped when she saw him.\n\n"
+               "Walking to the car, she finally understood that forgiveness was never about him.")
+    PLAIN = ("Mara was afraid of the letter, so she left it on the table for two days. When she finally opened it "
+             "she was angry, then ashamed of being angry. Her brother rang at nine. 'Are you going?' he said. "
+             "She said she didn't know, which was a lie, and they both knew it.")
+
+    def scan(self, text, genre="fiction"):
+        from scan import scan
+        return scan(text, genre=genre, with_metrics=False)
+
+    def test_questions_when_patterns_stand_out(self):
+        sc = self.scan(self.AI_LIKE)["story"]
+        self.assertGreaterEqual(len(sc["body_emotion"]), 5)
+        self.assertTrue(any(x["in_ending"] for x in sc["stated_meaning"]))
+        self.assertEqual(len(sc["questions"]), 2)
+        for q in sc["questions"]:
+            self.assertTrue(q.rstrip().endswith("?"), "story checks ask the author; they never instruct")
+
+    def test_quiet_on_plain_story(self):
+        sc = self.scan(self.PLAIN)["story"]
+        self.assertEqual(sc["questions"], [])
+        self.assertGreaterEqual(len(sc["named_emotion"]), 2)
+
+    def test_only_for_fiction_and_not_counted_as_patterns(self):
+        r_acad = self.scan(self.AI_LIKE, genre="academic")
+        self.assertNotIn("story", r_acad)
+        r_fic = self.scan(self.AI_LIKE)
+        self.assertEqual(r_fic["tells"], r_acad["tells"], "story checks never change the pattern count")
+        self.assertNotRegex(r_fic["story"]["note"].lower(), r"probab|detect(?:or|ed)")
+
+    def test_cli_accepts_fiction(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "story.txt"
+            f.write_text(self.AI_LIKE, encoding="utf8")
+            out = subprocess.run([sys.executable, str(SCRIPTS / "scan.py"), str(f), "--genre", "fiction", "--brief"],
+                                 capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("Story questions for the author", out.stdout)
+
+    def test_guide_forbids_adding_plot(self):
+        g = (SCRIPTS.parent / "references" / "genres.md").read_text(encoding="utf8")
+        self.assertIn("## Fiction", g)
+        self.assertIn("never adds, removes or reorders", g)
+        self.assertIn("Russell et al., 2026", g)
+        s = (SCRIPTS.parent / "references" / "sources.md").read_text(encoding="utf8")
+        self.assertIn("2604.03136", s)
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

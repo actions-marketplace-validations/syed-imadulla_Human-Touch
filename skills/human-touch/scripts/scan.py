@@ -7,6 +7,7 @@ Usage:
     python3 scan.py paper.docx --json       # machine-readable output
     python3 scan.py paper.tex --brief       # patterns only, no characteristics
     python3 scan.py paper.md --genre general  # em dashes count as weak outside academic writing
+    python3 scan.py story.md --genre fiction  # adds story craft questions for the author
     python3 scan.py paper.docx --field medicine  # field profile: stance ranges, em-dash policy
     python3 scan.py paper.docx --html report.html  # self-contained HTML report
 
@@ -34,6 +35,7 @@ from humantouch import __version__, config, consistency  # noqa: E402
 from humantouch.metrics import analyse  # noqa: E402
 from humantouch.patterns import find_hits  # noqa: E402
 from humantouch.reader import InputTooLarge, kind_of, read_text  # noqa: E402
+from humantouch.story import story_checks  # noqa: E402
 from humantouch.text import words  # noqa: E402
 
 NOTE = "Counts writing patterns only. It does not estimate whether a text was written by AI or predict any detector score."
@@ -92,6 +94,8 @@ def scan(text: str, markdown_file: bool = False, kind: str | None = None, genre:
         "settings": _settings(cfg),
         "note": NOTE,
     }
+    if cfg.get("genre") == "fiction":
+        result["story"] = story_checks(masked)
     if with_metrics:
         m = analyse(masked, cfg["field"])
         result["metrics"] = m
@@ -129,6 +133,15 @@ def print_report(r: dict) -> None:
         print("\n  Check (often fine in technical or field-specific writing)")
         for h in r["checks"]:
             print(f"  L{h['line']:<5} {h['type']:<18} “{h['match']}”  → {h['fix']}")
+    sc = r.get("story")
+    if sc:
+        print("\n  Story questions for the author (craft choices, not AI signals)")
+        print(f"  stated meaning {len(sc['stated_meaning'])}, emotion through the body {len(sc['body_emotion'])}, "
+              f"emotion named {len(sc['named_emotion'])}")
+        for q in sc["questions"]:
+            print(f"  - {q}")
+        if not sc["questions"]:
+            print("  - nothing stands out")
     m = r.get("metrics")
     if m:
         print("\n  Writing characteristics")
@@ -197,7 +210,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("file", nargs="?", help=".txt .md .tex .docx, or - for stdin")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--brief", action="store_true", help="patterns only")
-    ap.add_argument("--genre", choices=["academic", "general"])
+    ap.add_argument("--genre", choices=["academic", "general", "fiction"])
     ap.add_argument("--field", choices=list(config.FIELDS))
     ap.add_argument("--html", metavar="OUT", help="also write a self-contained HTML report")
     a = ap.parse_args(argv)

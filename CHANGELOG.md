@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.5 (2026-12-13)
+Craft questions for fiction, based on StoryScope (Russell et al., COLM 2026, arXiv:2604.03136).
+
+- **Story mode**: for a story the author wrote, Human Touch does a light line edit if asked and raises craft questions in the flags. It never adds, removes or reorders plot, subplots, flashbacks, references or endings.
+- `scan.py --genre fiction` adds two checks, reported as questions for the author and never counted as patterns: a narrator stating the lesson or theme (especially at the end), and emotion shown only through the body with feelings almost never named.
+- `references/genres.md`: new *Fiction* section with the study's findings as questions, not rules, plus a correct and an incorrect example.
+- `references/limitations.md` and `sources.md`: the study's finding that surface editing barely changes how a story is built (edited AI stories still identified at ~94%), cited as a limit on what editing can do.
+- Em dashes count as weak in fiction, as in general writing.
+
 ## 2.2.4 (2026-12-04)
 Free plugin install for Codex.
 

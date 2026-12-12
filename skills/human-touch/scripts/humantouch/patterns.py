@@ -97,7 +97,7 @@ def find_hits(text: str, kind: str = "text", cfg: dict | None = None) -> tuple[l
     allow = set(cfg.get("allow") or [])
     disable = set(cfg.get("disable") or [])
     profile = R["profiles"].get(cfg.get("field") or "academic", R["profiles"]["academic"])
-    if cfg.get("genre") == "general":
+    if cfg.get("genre") in ("general", "fiction"):
         profile = {**profile, "em_dash": "weak"}
 
     masked, skipped = mask_protected(text, kind)
