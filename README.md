@@ -38,7 +38,7 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 | ✅ A **scan** before and after, plus writing characteristics (rhythm, repetition, readability) | Guessing whether you caught everything |
 | ✅ **Citation checks**: missing references, uncited entries, malformed DOIs | Finding the gaps after a reviewer does |
 | ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
-| ✅ **Craft questions for your own stories** (`--genre fiction`): a spelled-out moral, emotion shown only through the body, based on the [StoryScope](https://arxiv.org/abs/2604.03136) study | A tool that rewrites your plot or fakes a "human" structure |
+| ✅ **Craft questions for your own stories** (`--genre fiction`): a spelled-out moral, emotion shown only through the body, based on the [StoryScope](https://arxiv.org/pdf/2604.03136) study | A tool that rewrites your plot or fakes a "human" structure |
 
 > 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as questions for you, never as guesses inside your text.
 
@@ -146,6 +146,7 @@ Or just ask in plain words, and it picks the right job:
 | `/human-touch Clean up my draft translated from Hindi` | A full edit with translation fixes |
 | `/human-touch Write my AI-use disclosure for Springer` | A disclosure statement and where it goes |
 | `/human-touch Just the text, for a form: <paste>` | Only the final text |
+| `/human-touch Give me feedback on my short story: <paste>` | Craft questions about your story; your plot is never changed |
 
 ### Match your voice
 
@@ -156,6 +157,14 @@ Give it a paragraph or more that you wrote yourself, then the text to edit:
 ```
 
 The edit follows your sentence length, word choice and punctuation. If you use semicolons or "thus" in your own writing, they stay.
+
+### Get feedback on your own story
+
+```text
+/human-touch Give me feedback on my short story: <your story>
+```
+
+You get a light proofread if you ask, plus a few questions about choices that stand out, for example an ending that spells out the lesson, or feelings shown only through the body (tight throat, pounding heart) and never named. The questions come from the [StoryScope study](https://arxiv.org/pdf/2604.03136) of about 61,000 human and AI stories. They are averages, not rules: Human Touch asks, you decide, and it never writes new plot, flashbacks or endings for you. With the scripts, run `python3 scan.py story.md --genre fiction`.
 
 ### Edit a file
 
@@ -279,16 +288,40 @@ Often, yes. Most journals and many universities ask you to disclose AI help beyo
 It's built not to: it keeps every hedge, number, citation and limitation, runs an automated meaning check on each edit, and never adds references. Automated checks can't catch everything, so you get a table of every change to accept or reject. Always read the result.
 </details>
 
+<details>
+<summary><b>Can it make an AI-written story read as human?</b></summary>
+<br>
+No. The StoryScope study found that AI and human stories differ in how they are built (stated morals, one tidy plot line, fewer time jumps), not only in wording, and that editing the wording left those differences almost untouched: edited AI stories were still identified about 94% of the time. Changing structure means writing new story, which is the author's job. Human Touch helps you edit and question your own story; it doesn't disguise one.
+</details>
+
 ---
 
 ## 📚 Sources
 
-- Kobak et al. (2025), [*Delving into LLM-assisted writing in biomedical publications through excess vocabulary*](https://doi.org/10.1126/sciadv.adt3813), Science Advances
-- Jiang & Hyland (2025–26), studies of stance and metadiscourse in ChatGPT vs student writing
-- Liang et al. (2023), [*GPT detectors are biased against non-native English writers*](https://www.cell.com/patterns/fulltext/S2666-3899(23)00130-7), Patterns
-- Wikipedia, [*Signs of AI writing*](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+Human Touch's rules and checks come from published research. Each source is summarised, with its limits, in [`sources.md`](skills/human-touch/references/sources.md).
 
-Full bibliography: [`sources.md`](skills/human-touch/references/sources.md).
+**How AI writing differs from human writing**
+- Kobak et al. (2025), [*Delving into LLM-assisted writing in biomedical publications through excess vocabulary*](https://doi.org/10.1126/sciadv.adt3813), Science Advances. The "excess vocabulary" behind the tell-word list.
+- Jiang & Hyland (2025–26), studies of stance, engagement, metadiscourse and lexical bundles in ChatGPT vs student essays (Applied Linguistics Review, English for Specific Purposes, Written Communication, Applied Linguistics, JEAP). The basis for keeping hedges and the author's stance.
+- Tudino & Qin (2024), *A corpus-driven comparative analysis of AI in academic discourse*, Lingua 312. Overused "academic" vocabulary and uniform structure.
+- Georgiou (2026), [*What distinguishes AI-generated from human writing? A rapid review*](https://doi.org/10.3390/bdcc10020055), Big Data and Cognitive Computing. No single reliable marker; why scan results are not an AI score.
+
+**Stories and fiction**
+- Russell, Rajendhran, Pham, Iyyer & Wieting (2026), [*StoryScope: Investigating idiosyncrasies in AI fiction*](https://arxiv.org/pdf/2604.03136), COLM 2026. About 10,000 human short stories, each paired with versions by five AI models. AI stories stated their theme more often (77% vs 52%) and showed emotion through the body more (81% vs 38%); surface editing barely changed how a story is built. The basis for story mode's questions.
+- O'Sullivan (2025), [*Stylometric comparisons of human versus AI-generated creative writing*](https://doi.org/10.1057/s41599-025-05986-3), Humanities and Social Sciences Communications.
+
+**Why detector scores prove nothing**
+- Liang et al. (2023), [*GPT detectors are biased against non-native English writers*](https://www.cell.com/patterns/fulltext/S2666-3899(23)00130-7), Patterns. 61% average false-positive rate on TOEFL essays.
+- Weber-Wulff et al. (2023), *Testing of detection tools for AI-generated text*, International Journal for Educational Integrity 19, 26. 14 tools, none above 80% accuracy.
+
+**Emails**
+- Wilson & Rose (2025), [*A genre, scoring, and authorship analysis of AI-generated and human-written refusal emails*](https://doi.org/10.1177/23294906251322890), Business and Professional Communication Quarterly.
+
+**Disclosure policies**
+- [COPE](https://publicationethics.org/guidance/cope-position/authorship-and-ai-tools), [Elsevier](https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals), [Springer Nature](https://group.springernature.com/gp/group/ai/ai-guidance-for-our-researchers-and-communities), [Taylor & Francis](https://taylorandfrancis.com/our-policies/ai-policy/), [Science](https://www.science.org/content/blog-post/change-policy-use-generative-ai-and-large-language-models), [ICMJE](https://www.icmje.org)
+
+**Further reading (practitioner guides, not evidence)**
+- Wikipedia, [*Signs of AI writing*](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 
 ## 🔒 Security
 
