@@ -27,6 +27,27 @@ from .text import paragraphs, section_at, sections, sentences
 RULES_PATH = Path(__file__).with_name("rules.json")
 PUNCT = {"em-dash", "en-dash-as-em", "odd-unicode", "mixed-quotes"}
 
+# Typographic variants folded to plain ones before matching, one character for one so every
+# offset and line number stays the same. Real copy is exactly where curly apostrophes,
+# non-breaking hyphens and non-breaking spaces come from.
+_FOLD = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "\u2011": "-", "\u2010": "-",
+                       "\u00a0": " ", "\u202f": " ", "\u2007": " "})
+
+
+def fold(text: str) -> str:
+    return text.translate(_FOLD)
+
+
+def word_forms(base: str) -> set[str]:
+    """Regular forms of a listed word: +s/es, +d/ed, +ing (dropping a final e), y->ies/ied, +ly.
+    Kept identical to wordForms() in docs/assets/app.js."""
+    forms = {base, base + "s", base + "es", base + "ed", base + "ing", base + "ly"}
+    if base.endswith("e"):
+        forms |= {base + "d", base[:-1] + "ing"}
+    if base.endswith("y"):
+        forms |= {base[:-1] + "ies", base[:-1] + "ied"}
+    return forms
+
 
 @dataclass
 class Hit:
@@ -56,6 +77,17 @@ def rules() -> dict:
         flags = re.M if r.get("case") else re.M | re.I
         compiled.append({**r, "rx": re.compile(r["re"], flags)})
     data["_compiled"] = compiled
+    tell, ctxw = {}, {}
+    for src, dst in ((data["tell_words"], tell), (data["context_words"], ctxw)):
+        for w, fix in src.items():
+            if w.startswith("_"):
+                continue
+            for f in word_forms(w) - set(data.get("form_exceptions", [])):
+                dst.setdefault(f, (w, fix))
+        for w, fix in src.items():      # listed forms win over generated ones
+            if not w.startswith("_"):
+                dst[w] = (w, fix)
+    data["_tell"], data["_ctxw"] = tell, ctxw
     ctx = {}
     for w, rule in data.get("context_rules", {}).items():
         if w.startswith("_"):
@@ -101,6 +133,8 @@ def find_hits(text: str, kind: str = "text", cfg: dict | None = None) -> tuple[l
         profile = {**profile, "em_dash": "weak"}
 
     masked, skipped = mask_protected(text, kind)
+    folded = fold(masked)
+    genre = cfg.get("genre") or "academic"
     line_starts = [0] + [m.end() for m in re.finditer(r"\n", masked)]
     line_of = _index(line_starts)
     raw: list[Hit] = []
@@ -108,26 +142,36 @@ def find_hits(text: str, kind: str = "text", cfg: dict | None = None) -> tuple[l
     for r in R["_compiled"]:
         if r.get("skip_in_markdown") and kind == "markdown":
             continue
+        if r.get("genres") and genre not in r["genres"]:
+            continue
+        if kind == "markdown" and genre != "academic" and r["cat"].startswith("markdown/"):
+            continue  # in a Markdown page for the web, bold and headings are formatting, not pasted residue
+        unless = re.compile(r["unless_near"], re.I) if r.get("unless_near") else None
         tier = r["tier"]
         if r["cat"] == "em-dash":
             tier = profile.get("em_dash", tier)
-        for m in r["rx"].finditer(masked):
+        for m in r["rx"].finditer(folded):
             if not m.group(0).strip():
+                continue
+            if unless and unless.search(folded[max(0, m.start() - 150): m.end() + 150]):
                 continue
             raw.append(Hit(r["cat"], tier, line_of(m.start()) + 1, m.start(), m.end(), m.group(0).strip()[:80], r["fix"]))
 
-    tell, ctxw, tech, ctx = R["tell_words"], R["context_words"], set(R["technical_words"]), R["_context"]
-    for m in re.finditer(r"[A-Za-z][A-Za-z-]+", masked):
+    tell, ctxw, tech, ctx = R["_tell"], R["_ctxw"], set(R["technical_words"]), R["_context"]
+    for m in re.finditer(r"[A-Za-z][A-Za-z-]+", folded):
         w = m.group(0).lower()
         if w in allow:
             continue
         if w in tell:
-            raw.append(Hit("tell-word", "weak", line_of(m.start()) + 1, m.start(), m.end(), m.group(0), tell[w]))
-        elif (w in ctxw and not w.startswith("_")) or w in tech:
-            if _context_ok(w, m.start(), m.end(), masked, ctx):
+            if tell[w][0] in allow:
+                continue
+            raw.append(Hit("tell-word", "weak", line_of(m.start()) + 1, m.start(), m.end(), m.group(0), tell[w][1]))
+        elif w in ctxw or w in tech:
+            base = ctxw[w][0] if w in ctxw else w
+            if base in allow or _context_ok(base, m.start(), m.end(), folded, ctx):
                 continue
             cat = "context-word" if w in ctxw else "check-word"
-            fix = ctxw[w] if w in ctxw else "keep only if used in its technical sense"
+            fix = ctxw[w][1] if w in ctxw else "keep only if used in its technical sense"
             raw.append(Hit(cat, "check", line_of(m.start()) + 1, m.start(), m.end(), m.group(0), fix))
 
     off = 0
@@ -176,7 +220,10 @@ def _locate(hits: list[Hit], masked: str, R: dict) -> None:
 
 def _key(h: Hit) -> str:
     # different tell words are different patterns; repeats of one word are not
-    return f"tell-word:{h.match.lower()}" if h.cat == "tell-word" else h.cat
+    if h.cat != "tell-word":
+        return h.cat
+    m = h.match.lower()
+    return "tell-word:" + rules()["_tell"].get(m, (m,))[0]
 
 
 def _apply_tiers(hits: list[Hit]) -> None:

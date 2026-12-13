@@ -1,6 +1,6 @@
 {
   "_about": "Single source of writing-pattern rules for scan.py and the website. Regexes must work in both Python (re) and JavaScript (RegExp, flags 'gi'). Tiers: strong = fix on sight; weak = fix only when another unrelated pattern is in the same paragraph.",
-  "version": "2.2.5",
+  "version": "2.3.0",
   "tell_words": {
     "delve": "examine / study",
     "delves": "examines",
@@ -235,7 +235,7 @@
       "cat": "stock-phrase",
       "tier": "strong",
       "fix": "say the effect",
-      "re": "game[- ]changer"
+      "re": "game[- ]chang(?:er|ers|ing)"
     },
     {
       "cat": "stock-phrase",
@@ -319,7 +319,7 @@
       "cat": "not-just",
       "tier": "strong",
       "fix": "state the claim directly",
-      "re": "\\bit'?s not (just|merely|only)\\b|\\bnot just\\b[^.]{0,60}\\bbut\\b"
+      "re": "\\bit'?s not (?:just|merely|only)\\b|\\bnot just\\b[^.]{0,60}\\bbut\\b|\\b\\w+n't (?:just|merely|only)\\b[^.!?]{0,80}?[,;]\\s*(?:it|this|that|they|we|you|he|she)\\b"
     },
     {
       "cat": "not-only",
@@ -383,6 +383,115 @@
       "tier": "weak",
       "fix": "fine as a result clause; cut if it only adds significance",
       "re": "(,|\\s[—–])\\s+(demonstrating|illustrating|reflecting|marking)\\b"
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "say what it does for whom",
+      "re": "\\bwhether you(?:'re| are)\\b[^.!?]{0,40}\\bor\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "introduce the product directly",
+      "re": "\\b(?:that|this)(?:'s| is) where\\b[^.!?]{0,30}\\bcomes? in\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "name the problem it removes, plainly",
+      "re": "\\bsay goodbye to\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "make the specific next step the call to action",
+      "re": "\\b(?:ready to get started|let's get started|get started today)\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "say what changes, concretely",
+      "re": "\\b(?:unlock|unleash|harness) the (?:full )?(?:power|potential)\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "say what improves and by how much, if known",
+      "re": "\\b(?:to|on) the next level\\b|\\bnext[- ]level\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "start with the point",
+      "re": "\\blook no further\\b|\\bbuckle up\\b|\\bhere's the thing\\b|\\blet's break (?:it|this) down\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "say what it does",
+      "re": "\\b(?:supercharge|turbocharge|elevate)(?:s|d)? your\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "fix": "answer directly instead of asking yourself",
+      "re": "\\bthe (?:result|answer|catch|kicker|upshot|best part)\\?\\s",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "weak",
+      "fix": "state the claim; keep it only if the contrast matters",
+      "re": "\\bmore than just\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "marketing",
+      "tier": "weak",
+      "fix": "open with the reader's situation, not a hypothetical",
+      "re": "^\\s*imagine (?:a|an|the|if)\\b",
+      "genres": [
+        "general"
+      ]
+    },
+    {
+      "cat": "unsourced-number",
+      "tier": "check",
+      "fix": "Where does this number come from? Keep it only with a source; otherwise ask the author.",
+      "re": "\\b\\d[\\d,]*(?:\\.\\d+)?\\s*(?:\\+|%|k\\b|m\\b)?\\s*(?:(?:happy|satisfied|active|verified|trusted|loyal|delighted|paying)\\s+)?(?:users?|customers?|clients?|businesses|companies|teams?|members?|subscribers?|downloads|installs|students?|learners?|readers?|homeowners?|patients?|brands)\\b",
+      "genres": [
+        "general"
+      ],
+      "unless_near": "\\[\\d+\\]|\\([A-Z][A-Za-z-]+,? (?:et al\\.?,? )?\\d{4}\\)|https?://|according to|source:|survey of|as of \\d{4}|\\breported\\b"
     }
   ],
   "generic_openings": [
@@ -1015,5 +1124,9 @@
     "be",
     "been",
     "being"
+  ],
+  "_inflections": "tell_words and context_words also match their regular forms: +s, +es, +d, +ed, +ing (dropping a final e), y->ies/ied, +ly. Rules with 'genres' apply only in those genres; the website uses the academic genre. Forms in form_exceptions are never generated: 'enhanced' is ordinary in research writing (it flagged 9 of 300 human ACL abstracts).",
+  "form_exceptions": [
+    "enhanced"
   ]
 }

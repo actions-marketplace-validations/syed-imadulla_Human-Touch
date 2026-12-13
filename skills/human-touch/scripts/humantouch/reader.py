@@ -1,6 +1,7 @@
 """Read documents into plain text, one paragraph per line.
 
-Supported: .txt, .md, .tex (read as text) and .docx (body, tables, footnotes, endnotes).
+Supported: .txt, .md, .tex (read as text), .html/.htm (visible text only) and .docx (body, tables,
+footnotes, endnotes).
 Refuses files larger than MAX_BYTES, including oversized XML parts inside a .docx.
 """
 from __future__ import annotations
@@ -93,6 +94,22 @@ def read_docx_fields(path) -> list[str]:
     return [f for f in fields if f]
 
 
+_HTML_DROP = re.compile(r"<(script|style|noscript|template|svg)\b.*?</\1\s*>|<!--.*?-->", re.S | re.I)
+_HTML_BLOCK = re.compile(r"<\s*(?:br|/?p|/?div|/?li|/?h[1-6]|/?tr|/?section|/?article|/?header|/?footer|/?blockquote|/?ul|/?ol|/?table)\b[^>]*>", re.I)
+
+
+def html_to_text(html: str) -> str:
+    """What a reader sees: drops script, style, comments and tags; block tags become line breaks."""
+    import html as _html
+    t = _HTML_DROP.sub(" ", html)
+    t = _HTML_BLOCK.sub("\n", t)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = _html.unescape(t)
+    t = re.sub(r"[ \t\r\f\v]+", " ", t)
+    t = re.sub(r" *\n[ \n]*", "\n\n", t)
+    return t.strip() + "\n"
+
+
 def read_text(path: str) -> str:
     """Return the document as text. '-' reads stdin."""
     if path == "-":
@@ -102,7 +119,10 @@ def read_text(path: str) -> str:
         return read_docx(p)
     if p.stat().st_size > MAX_BYTES:
         raise InputTooLarge(f"{p.name} is larger than {MAX_BYTES // 1_000_000} MB")
-    return p.read_text(encoding="utf8", errors="replace")
+    raw = p.read_text(encoding="utf8", errors="replace")
+    if p.suffix.lower() in (".html", ".htm", ".xhtml"):
+        return html_to_text(raw)
+    return raw
 
 
 def kind_of(path: str) -> str:

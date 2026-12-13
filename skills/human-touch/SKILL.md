@@ -55,17 +55,18 @@ The scripts are in this skill's `scripts/` folder. Standard library only, Python
 
 | Tool | Use | What it reports |
 |---|---|---|
-| `scan.py FILE [--field F] [--genre fiction]` | before and after editing | Cross-section consistency (values, counts, abbreviations, spelling), writing patterns with line numbers and section (tiered), plus characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention vs the field's typical range), passive voice, nominalisations, vocabulary variety (MTLD), acronyms not defined, per-section tense, hardest sentences |
+| `scan.py FILE [--field F] [--genre general\|fiction] [--fail-on light]` | before and after editing | Cross-section consistency (values, counts, abbreviations, spelling), writing patterns with line numbers and section (tiered), plus characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention vs the field's typical range), passive voice, nominalisations, vocabulary variety (MTLD), acronyms not defined, per-section tense, hardest sentences |
 | `compare.py ORIGINAL REVISED` | after every edit | Change table (original → revised) with meaning checks: numbers, citations, hedges, boosters, negations, modals, causation, equations/code/links, terms, reference list; new cross-section inconsistencies; edit ratio |
 | `evaluate.py ORIGINAL REVISED` | before handing back | PASS/FAIL scorecard: meaning flags, references unchanged, citations unchanged, patterns not increased, readability, hedging |
 | `cite.py FILE [--bib refs.bib]` | academic work | Citations with no entry (with "did you mean" hints), uncited entries, numbering order and gaps, duplicates, malformed DOIs, missing BibTeX fields, style issues, Zotero/Mendeley/EndNote fields, claims with no citation |
 | `track.py ORIGINAL.docx REVISED` | Word files | Writes `<name>.edited.docx` with the edits as Word tracked changes; skips paragraphs it can't edit safely and lists them |
 | `report.py FILE [REVISED] -o report.html` | on request | One self-contained HTML report (scan, citations, scorecard, change table) |
+| `second_opinion.py ORIGINAL REVISED [--writer W] [--run]` | optional, after step 7 | A review-only prompt for a model from another family (with `compare.py`'s flags), or runs an installed `codex`, `claude` or `gemini` CLI from another family; returns problems and a verdict |
 | `doctor.py` | install problems | Checks Python, folder name, files, permissions and runs a self-test |
 
-All read .txt, .md, .tex and .docx, and take `--json`. Fields (`--field`): general, academic, medicine, science, engineering, cs, social, humanities. They set stance ranges and whether em dashes are strong. A `.humantouch.json` next to the document can set `field`, `genre`, `allow` (words never flagged) and `disable` (pattern types never flagged); respect it. They skip code, equations, citation keys, URLs and the reference list. **None of them estimates whether text was written by AI.** Describe their output as writing characteristics, never as an AI score.
+All read .txt, .md, .tex, .html (visible text only) and .docx, and take `--json`. Use `--genre general` for web pages, READMEs, posts and emails: it adds marketing patterns and asks where unsourced numbers ("10,000+ customers") come from. Fields (`--field`): general, academic, medicine, science, engineering, cs, social, humanities. They set stance ranges and whether em dashes are strong. A `.humantouch.json` next to the document can set `field`, `genre`, `allow` (words never flagged) and `disable` (pattern types never flagged); respect it. They skip code, equations, citation keys, URLs and the reference list. **None of them estimates whether text was written by AI.** Describe their output as writing characteristics, never as an AI score.
 
-`cite.py --verify` looks DOIs up on Crossref. It sends the DOIs to an outside service, so run it only when the user asks. Without it, nothing leaves the machine.
+`cite.py --verify` looks DOIs up on Crossref, and `second_opinion.py --run` sends both texts to another AI provider. Run either only when the user asks. Without them, nothing leaves the machine.
 
 If you can't run code, apply the same checks by reading: `references/patterns.md` §10 for patterns, and the meaning checklist in this file for comparison.
 
@@ -109,6 +110,7 @@ Copy this checklist into your reply's working notes and tick items off:
 7. **Verify meaning (loop).** Save both versions and run exactly:
    `python3 scripts/compare.py original.txt revised.txt` then `python3 scripts/evaluate.py original.txt revised.txt`.
    For every flag, restore the original wording or keep the change and explain why it's safe; then run them again. Repeat until no high flag is unexplained and `evaluate.py` passes (or each FAIL/WARN is explained). Check the **edit ratio**: on text that was already clear it should be low; if it isn't, you over-edited. Check **consistency** findings too: a value changed in one section must match everywhere else.
+   **Second opinion (optional; when the user asks, or for a thesis, grant or journal submission):** a model is bad at spotting its own habits, so let another family review the edit. Run `python3 scripts/second_opinion.py original.txt revised.txt --writer <your family>`; add `--run` only if the user agrees to send the text to that provider, otherwise give them the printed prompt to paste. The reviewer only lists problems; check each against the original, restore the author's wording where it's right, never accept a new fact, then run `compare.py` again. Say whether the second opinion ran and what it changed.
 8. **Citations (academic).** Run `cite.py`. Report problems and "did you mean" hints for the author to confirm; never add, complete or "fix" a reference yourself.
 9. **Re-scan and report.** Run `scan.py` on the final text and give before → after counts. Then disclosure (academic work).
 

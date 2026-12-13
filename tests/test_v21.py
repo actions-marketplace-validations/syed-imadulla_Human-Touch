@@ -621,6 +621,114 @@ class TestStoryChecks(unittest.TestCase):
         self.assertIn("2604.03136", s)
 
 
+class TestV23Detection(unittest.TestCase):
+    """v2.3: gaps found by comparing with SlopMonster; each also has a correct-text test."""
+
+    def scan(self, text, genre="academic", kind="text"):
+        from scan import scan
+        return scan(text, genre=genre, kind=kind, with_metrics=False)
+
+    def found(self, r, cat):
+        return [h["match"] for h in r["hits"] + r["minor"] + r["checks"] if h["type"] == cat]
+
+    def test_contracted_not_just_with_curly_apostrophes(self):
+        self.assertTrue(self.found(self.scan("It isn\u2019t just a tool, it\u2019s a platform."), "not-just"))
+        self.assertTrue(self.found(self.scan("It doesn't just park you, it gets you there."), "not-just"))
+        for ok in ("Don't just take my word for it.", "It isn't just about money.", "This is not just a test case."):
+            self.assertFalse(self.found(self.scan(ok), "not-just"), ok)
+
+    def test_word_forms_and_typography(self):
+        r = self.scan("The tapestries were delving into a cutting\u2011edge idea.")
+        self.assertEqual(sorted(m.lower() for m in self.found(r, "tell-word")), ["cutting-edge", "delving", "tapestries"])
+        self.assertFalse(self.found(self.scan("Accuracy enhanced the baseline."), "tell-word"), "'enhanced' is ordinary")
+
+    def test_offsets_survive_folding(self):
+        text = "Intro\u00a0line.\nIt\u2019s a rich tapestry."
+        h = [x for x in self.scan(text)["hits"] + self.scan(text)["minor"] if x["match"] == "rich tapestry"][0]
+        self.assertEqual(text[h["start"]:h["end"]], "rich tapestry")
+        self.assertEqual(h["line"], 2)
+
+    def test_marketing_only_in_general(self):
+        txt = "Whether you're a founder or a freelancer, that's where Acme comes in. Ready to get started?"
+        self.assertEqual(self.found(self.scan(txt), "marketing"), [])
+        self.assertEqual(len(self.found(self.scan(txt, genre="general"), "marketing")), 3)
+
+    def test_unsourced_number_is_a_question_not_a_count(self):
+        r = self.scan("Trusted by 10,000+ happy customers.", genre="general")
+        self.assertEqual(len(self.found(r, "unsourced-number")), 1)
+        self.assertEqual(r["tells"], 0, "a number is a question for the author, never a counted pattern")
+        self.assertFalse(self.found(self.scan("Used by 4,000 teams (Acme, 2025).", genre="general"), "unsourced-number"))
+        self.assertFalse(self.found(self.scan("We recruited 120 students.", genre="academic"), "unsourced-number"))
+
+    def test_html_reads_visible_text_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "p.html"
+            f.write_text("<html><head><style>.x{}</style></head><body><h1>Title</h1><p>We delve &amp; explore.</p>"
+                         "<script>var s='tapestry';</script><!-- realm --></body></html>", encoding="utf8")
+            text = read_text(str(f))
+            self.assertIn("We delve & explore.", text)
+            for hidden in ("tapestry", "realm", ".x{}", "<p>"):
+                self.assertNotIn(hidden, text)
+
+    def test_markdown_formatting_allowed_in_general_markdown(self):
+        md = "## Setup\n\nRun **this** command."
+        self.assertTrue(self.found(self.scan(md, kind="markdown"), "markdown/bold"))
+        self.assertFalse(self.found(self.scan(md, genre="general", kind="markdown"), "markdown/bold"))
+
+
+class TestCIGate(unittest.TestCase):
+    def run_scan(self, text, *args):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "copy.md"
+            f.write_text(text, encoding="utf8")
+            return subprocess.run([sys.executable, str(SCRIPTS / "scan.py"), str(f), "--brief", *args],
+                                  capture_output=True, text=True, encoding="utf-8").returncode
+
+    def test_fail_on(self):
+        bad = "In today's fast-paced world, it is important to note that our tapestry plays a pivotal role."
+        self.assertEqual(self.run_scan(bad), 0, "no gate without --fail-on")
+        self.assertEqual(self.run_scan(bad, "--fail-on", "heavy"), 1)
+        self.assertEqual(self.run_scan("We measured the flow rate at 4 litres per minute.", "--fail-on", "any"), 0)
+        self.assertEqual(self.run_scan("   ", "--fail-on", "heavy"), 1, "empty text never passes")
+
+    def test_action_file(self):
+        a = (ROOT / "action.yml").read_text(encoding="utf8")
+        for k in ("using: composite", "fail-on:", "${{ github.action_path }}", "set -f"):
+            self.assertIn(k, a)
+        self.assertNotIn("${{ inputs.files }} ", a.split("run: |")[1], "inputs go through env, never into the script")
+
+
+class TestSecondOpinion(unittest.TestCase):
+    def test_prompt_is_review_only_and_carries_flags(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import second_opinion as so
+        o = (FIX / "compare_original.txt").read_text(encoding="utf8")
+        b = (FIX / "compare_bad.txt").read_text(encoding="utf8")
+        p = so.build_prompt(o, b)
+        self.assertIn("not rewriting it", p)
+        self.assertIn("uncertainty removed", p)
+        self.assertIn("VERDICT: CHANGES NEEDED", p)
+        self.assertEqual(so.verdict("| 1 | x |\nVERDICT: CHANGES NEEDED"), "CHANGES NEEDED")
+        self.assertEqual(so.verdict("No problems found.\nVERDICT: OK"), "OK")
+        self.assertIsNone(so.verdict("looks fine"))
+
+    def test_run_uses_another_family(self):
+        if sys.platform.startswith("win"):
+            self.skipTest("fake CLI is a shell script")
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d) / "claude"
+            fake.write_text("#!/bin/sh\ncat >/dev/null\necho 'No problems found.'\necho 'VERDICT: OK'\n", encoding="utf8")
+            fake.chmod(0o755)
+            env = {**__import__("os").environ, "PATH": d}
+            args = [sys.executable, str(SCRIPTS / "second_opinion.py"), str(FIX / "compare_original.txt"),
+                    str(FIX / "compare_good.txt"), "--run"]
+            ok = subprocess.run(args + ["--writer", "gpt"], capture_output=True, text=True, env=env, encoding="utf-8")
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertIn("VERDICT: OK", ok.stdout)
+            same = subprocess.run(args + ["--writer", "claude"], capture_output=True, text=True, env=env, encoding="utf-8")
+            self.assertEqual(same.returncode, 127, "never ask the same family that wrote the edit")
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

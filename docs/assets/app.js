@@ -279,9 +279,31 @@
 
   /* ---------------- scanner: rules come from rules.json via assets/rules.js (built by scripts/build.sh) ---------------- */
   var HR = window.HT_RULES || null;
-  var PHRASES = HR ? HR.phrases.map(function (r) {
+  // the site scans with the academic genre: rules limited to other genres are skipped (same as scan.py)
+  var PHRASES = HR ? HR.phrases.filter(function (r) { return !r.genres || r.genres.indexOf("academic") >= 0; }).map(function (r) {
     return { cat: r.cat, tier: r.tier, fix: r.fix, rx: new RegExp(r.re, r.case ? "gm" : "gim") };
   }) : [];
+  // fold typographic variants one-for-one so offsets stay put (same as fold() in patterns.py)
+  function fold(s) {
+    return s.replace(/[\u2019\u2018\u02bc]/g, "'").replace(/[\u2011\u2010]/g, "-").replace(/[\u00a0\u202f\u2007]/g, " ");
+  }
+  // regular forms of listed words (same as word_forms() in patterns.py)
+  function wordForms(b) {
+    var f = [b, b + "s", b + "es", b + "ed", b + "ing", b + "ly"];
+    if (/e$/.test(b)) f.push(b + "d", b.slice(0, -1) + "ing");
+    if (/y$/.test(b)) f.push(b.slice(0, -1) + "ies", b.slice(0, -1) + "ied");
+    return f;
+  }
+  function formMap(src) {
+    var out = {};
+    Object.keys(src || {}).forEach(function (w) {
+      if (w.charAt(0) === "_") return;
+      wordForms(w).forEach(function (f) { if (!out[f] && (HR.form_exceptions || []).indexOf(f) < 0) out[f] = [w, src[w]]; });
+    });
+    Object.keys(src || {}).forEach(function (w) { if (w.charAt(0) !== "_") out[w] = [w, src[w]]; });
+    return out;
+  }
+  var TELL = HR ? formMap(HR.tell_words) : {}, CTXW = HR ? formMap(HR.context_words) : {};
   var MASKS = [/```[\s\S]*?```/g, /\$\$[\s\S]*?\$\$/g, /`[^`\n]+`/g,
     /(?<![\\$\w])\$(?=\S)[^$\n]+?(?<=\S)\$(?!\d)/g, /\\(cite[a-z]*|ref|eqref|label)\*?(\[[^\]]*\])*\{[^}]*\}/g,
     /https?:\/\/\S+|www\.\S+/g, /\b10\.\d{4,9}\/\S+/g];
@@ -323,7 +345,7 @@
 
   function scan(text) {
     if (!HR) return [];
-    var t = mask(text), raw = [];
+    var t = fold(mask(text)), raw = [];
     PHRASES.forEach(function (r) {
       r.rx.lastIndex = 0; var m;
       while ((m = r.rx.exec(t)) !== null) {
@@ -340,10 +362,10 @@
     }
     while ((w = wre.exec(t)) !== null) {
       var lw = w[0].toLowerCase(), sp = { s: w.index, e: w.index + w[0].length, m: w[0] };
-      if (HR.tell_words[lw]) raw.push(Object.assign(sp, { t: "tell-word", tier: "weak", fix: HR.tell_words[lw] }));
-      else if (((HR.context_words[lw] && lw.charAt(0) !== "_") || tech[lw]) && !ctxOk(lw, sp.s, sp.e))
-        raw.push(Object.assign(sp, HR.context_words[lw] ? { t: "context-word", tier: "check", fix: HR.context_words[lw] }
-                                                        : { t: "check-word", tier: "check", fix: "keep only if used in its technical sense" }));
+      if (TELL[lw]) raw.push(Object.assign(sp, { t: "tell-word", tier: "weak", fix: TELL[lw][1], base: TELL[lw][0] }));
+      else if ((CTXW[lw] || tech[lw]) && !ctxOk(CTXW[lw] ? CTXW[lw][0] : lw, sp.s, sp.e))
+        raw.push(Object.assign(sp, CTXW[lw] ? { t: "context-word", tier: "check", fix: CTXW[lw][1] }
+                                            : { t: "check-word", tier: "check", fix: "keep only if used in its technical sense" }));
     }
     // count overlapping hits once (keep the longest); punctuation always stays
     var keep = [], taken = [];
@@ -357,7 +379,7 @@
     // tiers (same as scan.py): a weak pattern counts when a different pattern is within one sentence
     // in the same paragraph, its category repeats 3+ times there, or the paragraph has 3+ distinct patterns
     var bounds = paraBounds(t), starts = sentStarts(t);
-    function key(h) { return h.t === "tell-word" ? "tw:" + h.m.toLowerCase() : h.t; }
+    function key(h) { return h.t === "tell-word" ? "tw:" + (h.base || h.m.toLowerCase()) : h.t; }
     keep.forEach(function (h) {
       h.p = 0; for (var i = 0; i < bounds.length; i++) { if (h.s >= bounds[i][0] && h.s <= bounds[i][1]) { h.p = i; break; } }
       h.sn = 0; for (var j = 0; j < starts.length && starts[j] <= h.s; j++) h.sn = j;

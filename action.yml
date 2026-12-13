@@ -1,0 +1,60 @@
+name: Human Touch writing check
+description: Scan prose (Markdown, LaTeX, HTML, text, Word) for writing patterns such as stock phrases and chatbot residue, and fail the build above a threshold you choose.
+author: Syed Imadulla
+branding:
+  icon: edit-3
+  color: blue
+
+inputs:
+  files:
+    description: Files or glob patterns to scan, separated by spaces or new lines (for example "README.md docs/**/*.md").
+    required: true
+  genre:
+    description: academic, general (web pages, READMEs, emails) or fiction.
+    required: false
+    default: general
+  field:
+    description: Optional field profile (general, academic, medicine, science, engineering, cs, social, humanities).
+    required: false
+    default: ""
+  fail-on:
+    description: Fail when patterns are found (any), when a file rates light or worse (light), or only when it rates heavy (heavy).
+    required: false
+    default: heavy
+
+runs:
+  using: composite
+  steps:
+    - name: Scan files
+      shell: bash
+      env:
+        HT_FILES: ${{ inputs.files }}
+        HT_GENRE: ${{ inputs.genre }}
+        HT_FIELD: ${{ inputs.field }}
+        HT_FAIL_ON: ${{ inputs.fail-on }}
+        HT_SCAN: ${{ github.action_path }}/skills/human-touch/scripts/scan.py
+      run: |
+        set -uo pipefail
+        shopt -s globstar nullglob
+        PY="$(command -v python3 || command -v python)"
+        args=(--brief --genre "$HT_GENRE" --fail-on "$HT_FAIL_ON")
+        [ -n "$HT_FIELD" ] && args+=(--field "$HT_FIELD")
+        set -f; patterns=( $HT_FILES ); set +f
+        if [ ${#patterns[@]} -eq 0 ]; then echo "::error::Human Touch: no files given"; exit 1; fi
+        files=()
+        for pattern in "${patterns[@]}"; do
+          matched=( $pattern )
+          if [ ${#matched[@]} -eq 0 ]; then
+            echo "::error::Human Touch: no file matches '$pattern'"
+            exit 1
+          fi
+          files+=("${matched[@]}")
+        done
+        status=0
+        for f in "${files[@]}"; do
+          if ! "$PY" "$HT_SCAN" "$f" "${args[@]}"; then
+            echo "::error file=$f::Human Touch: $f is above the '$HT_FAIL_ON' threshold. The scan counts writing patterns; it is not an AI-detection score."
+            status=1
+          fi
+        done
+        exit $status

@@ -10,6 +10,8 @@ Usage:
     python3 scan.py story.md --genre fiction  # adds story craft questions for the author
     python3 scan.py paper.docx --field medicine  # field profile: stance ranges, em-dash policy
     python3 scan.py paper.docx --html report.html  # self-contained HTML report
+    python3 scan.py page.html --genre general      # web pages: visible text only
+    python3 scan.py README.md --fail-on heavy      # exit 1 if the rating is heavy (for CI)
 
 Settings can also live in a .humantouch.json next to the document (field, genre, allow, disable).
     cat draft.txt | python3 scan.py -       # read from stdin
@@ -213,6 +215,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--genre", choices=["academic", "general", "fiction"])
     ap.add_argument("--field", choices=list(config.FIELDS))
     ap.add_argument("--html", metavar="OUT", help="also write a self-contained HTML report")
+    ap.add_argument("--fail-on", choices=["any", "light", "heavy"],
+                    help="exit 1 when patterns are found (any), the rating is light or worse, or heavy (for CI)")
     a = ap.parse_args(argv)
     if not a.file:
         print(__doc__)
@@ -237,7 +241,19 @@ def main(argv: list[str]) -> int:
         print_report(result)
         if a.html:
             print(f"  HTML report: {a.html}\n")
-    return 0
+    return 1 if failed(result, a.fail_on) else 0
+
+
+def failed(result: dict, fail_on: str | None) -> bool:
+    """CI gate: does this result fail the chosen threshold? Empty text always fails."""
+    if not fail_on:
+        return False
+    if result["words"] == 0:
+        return True
+    if fail_on == "any":
+        return result["tells"] > 0
+    order = {"clean": 0, "light": 1, "heavy": 2}
+    return order[result["rating"]] >= order[fail_on]
 
 
 if __name__ == "__main__":

@@ -90,7 +90,7 @@ Remaining flags on human text, most common first: single tell words that cluster
 - **Not a detector evaluation.** These numbers say how often the scanner suggests style edits on human text. They say nothing about any AI detector, and Human Touch does not estimate whether text was written by AI.
 - **The AI-style set is small and circular.** It was written to contain the patterns the scanner looks for, so 100% recall is expected and proves little. Real AI-assisted drafts are more varied.
 - **One genre.** Computational-linguistics abstracts. Other fields, and full papers rather than abstracts, will give different numbers.
-- **Rules were tuned on this corpus.** The 2.1 retune looked at false positives in these same abstracts, so the 2.1 figure is optimistic. The bundled 300-abstract sample gives 10.3%; a held-out corpus from another field would be a fairer test.
+- **Rules were tuned on this corpus.** The 2.1 retune looked at false positives in these same abstracts, so the 2.1 figure is optimistic. The bundled 300-abstract sample gives 10.7% on v2.3 (10.3% before word forms such as *delving* and *tapestries* were matched); a held-out corpus from another field would be a fairer test.
 
 ## Reproduce
 

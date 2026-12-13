@@ -38,6 +38,9 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 | ✅ A **scan** before and after, plus writing characteristics (rhythm, repetition, readability) | Guessing whether you caught everything |
 | ✅ **Citation checks**: missing references, uncited entries, malformed DOIs | Finding the gaps after a reviewer does |
 | ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
+| ✅ **Web pages, READMEs and posts too** (`--genre general`): marketing patterns, visible HTML text, and a question for every unsourced "10,000+ customers" | Copy that promises proof it doesn't have |
+| ✅ A **second opinion from a different model family** that reviews the edit for meaning changes, never rewrites it | One model grading its own work |
+| ✅ A **GitHub Action** that checks your docs or thesis on every commit | Stock phrases creeping back in |
 | ✅ **Craft questions for your own stories** (`--genre fiction`): a spelled-out moral, emotion shown only through the body, based on the [StoryScope](https://arxiv.org/pdf/2604.03136) study | A tool that rewrites your plot or fakes a "human" structure |
 
 > 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as questions for you, never as guesses inside your text.
@@ -147,6 +150,8 @@ Or just ask in plain words, and it picks the right job:
 | `/human-touch Write my AI-use disclosure for Springer` | A disclosure statement and where it goes |
 | `/human-touch Just the text, for a form: <paste>` | Only the final text |
 | `/human-touch Give me feedback on my short story: <paste>` | Craft questions about your story; your plot is never changed |
+| `/human-touch Tighten our landing page copy: index.html` | A web-copy edit; unsourced numbers come back as questions |
+| `/human-touch Get a second opinion on that edit` | A different model family reviews the edit for meaning changes |
 
 ### Match your voice
 
@@ -228,7 +233,7 @@ What has been measured so far, and what hasn't:
 
 | Claim | Evidence | Status |
 |---|---|---|
-| The scanner rarely flags real human writing | 10.3% of 300 (10.8% of 1,430) pre-ChatGPT ACL/NAACL abstracts get any flag ([BENCHMARK.md](docs/BENCHMARK.md)). For comparison, a 2023 study found AI detectors flagged 61% of non-native English (TOEFL) essays as AI-written ([Liang et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10557945/)) | ✅ measured |
+| The scanner rarely flags real human writing | 10.7% of 300 (10.8% of 1,430 on v2.1) pre-ChatGPT ACL/NAACL abstracts get any flag ([BENCHMARK.md](docs/BENCHMARK.md)). For comparison, a 2023 study found AI detectors flagged 61% of non-native English (TOEFL) essays as AI-written ([Liang et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10557945/)) | ✅ measured |
 | The meaning checker catches common meaning changes | Every incorrect edit in [`examples.md`](skills/human-touch/references/examples.md) is flagged (tested in CI) | ✅ measured |
 | Installs work | `npx skills add` and the ChatGPT plugin upload confirmed by a real user | ✅ confirmed |
 | Human Touch beats the same AI without it | Blind judge from the other model family preferred Human Touch in 10/15 (Claude) and 12/15 (ChatGPT) cases; with it, 100% of numbers kept and 0 hype words added ([results](docs/BENCHMARK.md#skill-vs-plain-ai)) | ✅ measured (v2.2.0, 15 cases); 2.2.1 fixes not yet re-measured |
@@ -238,16 +243,20 @@ What has been measured so far, and what hasn't:
 
 ## 🧰 The tools
 
-Small scripts ship inside the skill. The assistant runs them for you; you can also run them yourself. Standard library only, Python 3.8+, offline, and they read `.txt`, `.md`, `.tex` and `.docx`.
+Small scripts ship inside the skill. The assistant runs them for you; you can also run them yourself. Standard library only, Python 3.8+, offline, and they read `.txt`, `.md`, `.tex`, `.html` (visible text only) and `.docx`.
 
 | Command | What it tells you |
 |---|---|
 | `scan.py paper.docx --field medicine` | Writing patterns with line numbers and section, plus writing characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention against the field's typical range), passive voice, vocabulary variety, undefined acronyms, tense per section, hardest sentences |
+| `scan.py index.html --genre general` | Web pages, READMEs, posts and emails: adds marketing patterns ("whether you're X or Y", "that's where X comes in") and asks where unsourced numbers ("10,000+ happy customers") come from |
+| `scan.py story.md --genre fiction` | Craft questions for your own story (see *Get feedback on your own story*) |
+| `scan.py README.md --fail-on heavy` | Exit code 1 above the threshold, for CI (see *Check every commit*) |
 | `compare.py original.docx revised.docx` | A change table (original → revised) with meaning checks on every changed sentence |
 | `evaluate.py original.docx revised.docx` | A PASS/FAIL scorecard for the edit: meaning flags, references, citations, patterns, readability, hedging |
 | `cite.py paper.docx` | Missing and uncited references with "did you mean" hints, numbering order, duplicates, malformed DOIs, missing BibTeX fields, Zotero/Mendeley fields, claims with no citation. `--verify` looks DOIs up on Crossref (opt-in; sends DOIs only) |
 | `track.py paper.docx revised.txt` | `paper.edited.docx` with every edit as a Word tracked change you accept or reject |
 | `report.py paper.docx -o report.html` | One self-contained HTML report you can open offline or share |
+| `second_opinion.py original.txt revised.txt --writer claude` | A review-only prompt for a model from a **different** family, with the meaning-check flags. `--run` sends it to an installed `codex`, `claude` or `gemini` CLI from another family (opt-in; sends both texts to that provider) and returns problems plus a verdict |
 | `doctor.py` | Checks that the skill is installed correctly |
 
 Put a `.humantouch.json` next to your paper to set your field and silence words you use on purpose: `{"field": "medicine", "allow": ["robust"]}`.
@@ -265,6 +274,39 @@ python3 skills/human-touch/scripts/compare.py original.txt revised.txt
 ```
 
 None of these tools estimates whether a text was written by AI. The scanner describes writing characteristics; the meaning check catches common ways an edit changes a claim, but a clean report is not proof that nothing changed. How often the scanner flags real human writing is measured in [`docs/BENCHMARK.md`](docs/BENCHMARK.md). Full list of patterns: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
+
+### 🚦 Check every commit (GitHub Action)
+
+Keep stock phrases out of your docs, website or thesis repository. Add this workflow, set the files, and the check fails when a file goes over the threshold:
+
+```yaml
+# .github/workflows/writing.yml
+name: Writing check
+on: [push, pull_request]
+jobs:
+  human-touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: syed-imadulla/Human-Touch@v2.3.0
+        with:
+          files: "README.md docs/**/*.md"   # files or globs, spaces or new lines
+          genre: general                    # academic, general or fiction
+          fail-on: heavy                    # any, light or heavy
+```
+
+`fail-on: heavy` is a sensible start; tighten to `light` once the copy is clean. Empty files and globs that match nothing fail too, so a broken path can't pass silently. Locally: `python3 scan.py README.md --genre general --fail-on light`. Like every scan, a pass means "few known patterns", not "good writing" and not "human-written".
+
+### 🔁 Second opinion from another model
+
+A model is bad at spotting its own habits. After an edit, ask a different family (Claude ↔ GPT ↔ Gemini) to **review** it. The reviewer doesn't rewrite: it lists each place where the meaning changed, something was added or lost, or stock phrasing remains, and ends with `VERDICT: OK` or `VERDICT: CHANGES NEEDED`.
+
+```bash
+python3 second_opinion.py original.txt revised.txt --writer claude          # prints a prompt to paste into ChatGPT or Gemini
+python3 second_opinion.py original.txt revised.txt --writer claude --run    # runs an installed codex or gemini CLI instead
+```
+
+Findings are suggestions: check each against your original, then run `compare.py` again. Without `--run`, nothing leaves your machine.
 
 ---
 

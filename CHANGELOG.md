@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.0 (2026-12-13)
+Web copy, CI and a second opinion. Gaps found by testing Human Touch against another open-source AI-writing checker's own test sentences; every new rule has a test on correct text, and the human false-positive rate was re-measured.
+
+- **Better detection.** Curly apostrophes, non-breaking hyphens and non-breaking spaces are folded before matching (offsets unchanged). Contracted "isn't just X, it's Y" and "doesn't just X, it Y" are caught. Listed words also match their regular forms (*delving*, *tapestries*, *fostered*); "enhanced" is excluded because it is ordinary in research writing. On the 300 human ACL/NAACL abstracts the flagged share moved from 10.3% to 10.7%; AI-style samples stay 12/12.
+- **Web pages, READMEs, posts (`--genre general`).** Marketing patterns ("whether you're X or Y", "that's where X comes in", "say goodbye to", "ready to get started", "unlock the power of"), and a question for every number beside users, customers, teams or downloads with no source nearby. The number check is a question for the author, never counted. Academic text is unaffected.
+- **HTML input.** `.html` and `.htm` files are read as visible text only: no script, style, comments or tags.
+- **CI gate.** `scan.py --fail-on any|light|heavy` exits 1 above the threshold; empty text always fails. A composite GitHub Action (`uses: syed-imadulla/Human-Touch@v2.3.0`) scans files or globs and fails the build; globs that match nothing fail too. This repository checks its own privacy and terms pages with it.
+- **Second opinion.** `second_opinion.py ORIGINAL REVISED` builds a review-only prompt for a model from a different family, including `compare.py`'s flags; `--run` sends it to an installed `codex`, `claude` or `gemini` CLI from another family (opt-in, never the writer's own family) and returns problems plus a verdict. The skill treats findings as suggestions and re-runs `compare.py`.
+- In Markdown with `--genre general`, bold and headings are formatting, not pasted residue.
+- Website scanner updated to match (folding, word forms); parity test passes.
+
 ## 2.2.5 (2026-12-13)
 Craft questions for fiction, based on StoryScope (Russell et al., COLM 2026, arXiv:2604.03136).
 
