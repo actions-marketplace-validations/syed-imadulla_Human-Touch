@@ -47,6 +47,7 @@
       <a href="#edit">The edit</a>
       <a href="#page">Before / after</a>
       <a href="#scan">Scanner</a>
+      <a href="#new">What's new</a>
       <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -227,6 +228,24 @@
   </div>
 </section>
 
+<!-- WHAT'S NEW -->
+<section id="new">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">What's new · v2.2.5 and v2.3.0</span>
+      <h2>Now for web copy, CI and <span class="hl">a second opinion</span>.</h2>
+    </div>
+    <div class="grid3 new-grid reveal">
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-scan"/></svg><h3>Sharper scanner</h3><p>Catches <i>isn't just X, it's Y</i> with curly apostrophes, word forms such as <i>delving</i> and <i>tapestries</i>, and phrases hidden behind non-breaking hyphens. Re-measured on 300 human abstracts: 10.7% get any flag.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-genre"/></svg><h3>Web pages, READMEs, posts</h3><p><code>--genre general</code> adds marketing patterns (<i>whether you're X or Y</i>, <i>that's where X comes in</i>) and reads <code>.html</code> as visible text only. Academic checks stay unchanged.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-flag"/></svg><h3>Proof you can back up</h3><p>“10,000+ happy customers” with no source comes back as a question for you: where does the number come from? It is never counted as a pattern and never filled in.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-check"/></svg><h3>Check every commit</h3><p>A GitHub Action fails the build when your docs or thesis go over a threshold you choose: <code>uses: syed-imadulla/Human-Touch@v2.3.0</code>. Empty files and paths that match nothing fail too.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-rescan"/></svg><h3>Second opinion</h3><p>A model from a <b>different</b> family reviews the edit for changed meaning, added facts and lost hedges. It lists problems and a verdict; it never rewrites. Nothing leaves your machine unless you choose to run it.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-nib"/></svg><h3>Feedback on your stories</h3><p>For fiction you wrote, Human Touch asks about a stated moral or feelings shown only through the body, based on the <a href="https://arxiv.org/pdf/2604.03136" rel="noopener noreferrer">StoryScope</a> study. It never rewrites your plot.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- INSTALL -->
 <section id="install" class="band">
   <div class="wrap">
@@ -312,6 +331,8 @@
       <details><summary>Will it invent references or numbers?</summary><p>Never. Missing details come back as questions for you, never inside your text, and unverifiable citations are flagged for you to check.</p></details>
       <details><summary>Will it change my meaning?</summary><p>It's told not to, especially hedges (may vs will) and technical terms, and it flags anything uncertain. Always read the result.</p></details>
       <details><summary>I wrote it first in Hindi / Urdu / another language. Will it help?</summary><p>Yes. It fixes articles, prepositions, over-long sentences, literal idioms and Indian-English usages that confuse international reviewers, while keeping your technical terms.</p></details>
+      <details><summary>Does it work on web pages, READMEs and posts?</summary><p>Yes. Use <code>--genre general</code>: it adds marketing patterns, reads <code>.html</code> as visible text only, and asks where any unsourced customer or user number comes from. The GitHub Action can check those files on every commit.</p></details>
+      <details><summary>Can it make an AI-written story read as human?</summary><p>No. The StoryScope study found AI and human stories differ in how they're built, not just in wording, and that editing the wording left those differences almost untouched. Human Touch edits and questions a story you wrote; it doesn't disguise one.</p></details>
       <details><summary>Does this page upload my text?</summary><p>No. The scanner runs in your browser. The page's security policy blocks all network requests.</p></details>
     </div>
   </div>

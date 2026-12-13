@@ -411,3 +411,8 @@ footer a { color: #fff; }
 .foot-grid .foot-brand > a.btn.ghost-light { display: inline-flex; width: auto; padding: 9px 14px; }
 .foot-grid .foot-brand > a.brand { display: inline-flex; }
 .hits .hfix { color: var(--ink-3); }
+
+/* what's new */
+.new-grid .card h3 { margin: 6px 0 8px; font-size: 1.12rem; }
+.new-grid .card .ic.ico { width: 28px; height: 28px; color: var(--pen); }
+.new-grid .card a { color: var(--pen); }

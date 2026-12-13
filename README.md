@@ -24,6 +24,22 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 
 ---
 
+## 🆕 What's new
+
+**v2.3.0: web copy, CI and a second opinion**
+
+- **Sharper scanner.** Catches *"isn't just X, it's Y"* with curly apostrophes, word forms such as *delving* and *tapestries*, and phrases hidden behind non-breaking hyphens or spaces. Re-measured on 300 human-written abstracts: 10.7% get any flag (10.3% before).
+- **Web pages, READMEs and posts.** `--genre general` adds marketing patterns (*"whether you're X or Y"*, *"that's where X comes in"*, *"ready to get started"*) and reads `.html` as visible text only. Academic checks are unchanged.
+- **Proof you can back up.** "10,000+ happy customers" with no source comes back as a question for you. It is never counted as a pattern and never filled in.
+- **Check every commit.** A [GitHub Action](#-check-every-commit-github-action) fails the build when your docs or thesis go over the threshold you choose (`scan.py --fail-on heavy` locally).
+- **Second opinion.** A model from a [different family](#-second-opinion-from-another-model) reviews the edit for changed meaning, added facts and lost hedges. It lists problems and a verdict; it never rewrites.
+
+**v2.2.5: feedback on your own stories.** Craft questions (a stated moral, feelings shown only through the body) based on the [StoryScope](https://arxiv.org/pdf/2604.03136) study. Your plot is never changed. [More below](#get-feedback-on-your-own-story).
+
+Full history: [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## 🎯 What you get
 
 | You get | Instead of |
