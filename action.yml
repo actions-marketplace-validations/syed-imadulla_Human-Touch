@@ -1,5 +1,5 @@
 name: Human Touch writing check
-description: Scan prose (Markdown, LaTeX, HTML, text, Word) for writing patterns such as stock phrases and chatbot residue, and fail the build above a threshold you choose.
+description: Scan prose (Markdown, LaTeX, HTML, text, Word) for writing patterns and fail the build above your threshold.
 author: Syed Imadulla
 branding:
   icon: edit-3
