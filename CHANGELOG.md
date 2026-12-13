@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.3.1 (2026-12-13)
+Vercel deployment, ink pen PNG/ICO favicon across the site, and Marketplace-ready `action.yml` description.
+
 ## 2.3.0 (2026-12-13)
 Web copy, CI and a second opinion. Gaps found by testing Human Touch against another open-source AI-writing checker's own test sentences; every new rule has a test on correct text, and the human false-positive rate was re-measured.
 

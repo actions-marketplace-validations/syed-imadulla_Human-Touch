@@ -1,6 +1,6 @@
 {
   "_about": "Single source of writing-pattern rules for scan.py and the website. Regexes must work in both Python (re) and JavaScript (RegExp, flags 'gi'). Tiers: strong = fix on sight; weak = fix only when another unrelated pattern is in the same paragraph.",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "tell_words": {
     "delve": "examine / study",
     "delves": "examines",
